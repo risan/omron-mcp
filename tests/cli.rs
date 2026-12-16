@@ -360,6 +360,8 @@ async fn set_password_rules_and_revoke_tokens() {
                     family: String::new(),
                     scope: String::new(),
                     resource: String::new(),
+                    subject: String::new(),
+                    subject_name: String::new(),
                     expires_at,
                     rotated: false,
                     extra: Default::default(),

@@ -213,7 +213,7 @@ async fn serve_one_reply(listener: TcpListener) -> std::io::Result<usize> {
 
 #[tokio::test]
 async fn peak_heap_stays_flat_while_30_megabytes_stream_through() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base_url = format!("http://{}", listener.local_addr().unwrap());

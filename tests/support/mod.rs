@@ -17,6 +17,7 @@ use mcp_starter::store::{Store, StoreOptions};
 use mcp_starter::test_support::jsonrpc::{McpClient, ToolResult};
 use mcp_starter::test_support::serve_mcp;
 pub use mcp_starter::test_support::{TestClock, install_crypto_provider, wait_until};
+use mcp_starter::tools::SUMMARY_KEY;
 use mcp_starter::work::Work;
 use omron_connect::{Client, Reading};
 use omron_mcp::SERVICE;
@@ -228,8 +229,44 @@ impl ToolsEnv {
     }
 
     pub async fn blood_pressure(&self, arguments: Value) -> ToolResult {
-        self.mcp.call("omron_get_blood_pressure", arguments).await
+        without_summary(self.mcp.call("omron_get_blood_pressure", arguments).await)
     }
+}
+
+/// Checks the `_summary` key mcp-starter puts into every successful object output (the summary
+/// line that leads the text) and takes it out, so a test compares the tool's own output.
+pub fn without_summary(mut result: ToolResult) -> ToolResult {
+    let Some(fields) = result.structured.as_object_mut() else {
+        return result;
+    };
+
+    if result.is_error {
+        assert!(!fields.contains_key(SUMMARY_KEY), "{fields:?}");
+
+        return result;
+    }
+
+    match fields.remove(SUMMARY_KEY) {
+        Some(Value::String(summary)) => {
+            assert!(!summary.is_empty());
+            assert!(
+                result.text.starts_with(&format!("{summary}\n")),
+                "the summary leads the text: {summary:?} / {:?}",
+                result.text
+            );
+        }
+        None => {
+            assert!(
+                result.text.starts_with('\n'),
+                "only an empty summary is left out"
+            );
+        }
+        Some(other) => {
+            panic!("_summary must be a string, got {other}");
+        }
+    }
+
+    result
 }
 
 pub fn rows(result: &ToolResult) -> Vec<Value> {

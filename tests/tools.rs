@@ -267,6 +267,32 @@ async fn the_summary_has_the_count_average_min_and_max() {
 }
 
 #[tokio::test]
+async fn the_structured_output_carries_the_headline_as_summary() {
+    let rig = ToolsEnv::start().await;
+
+    rig.fake().add(FakeReading::new(T0, 120, 80, 60));
+
+    let raw = rig.mcp.call("omron_get_blood_pressure", json!({})).await;
+
+    assert!(!raw.is_error, "{}", raw.text);
+    assert_eq!(
+        raw.structured["_summary"],
+        "1 readings from 2023-10-22 to 2023-11-20: average 120/80 mmHg."
+    );
+    assert!(
+        !raw.text.contains("_summary"),
+        "the text carries the output without the summary key"
+    );
+
+    let fields: Vec<&String> = raw.structured.as_object().unwrap().keys().collect();
+
+    assert_eq!(
+        fields,
+        ["_summary", "end_date", "readings", "start_date", "summary"]
+    );
+}
+
+#[tokio::test]
 async fn an_expired_login_answers_from_the_cache_and_names_the_fix() {
     let rig = ToolsEnv::start().await;
 
