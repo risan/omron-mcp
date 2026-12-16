@@ -10,7 +10,8 @@ omron-mcp listens on `127.0.0.1:8082` (mfp-mcp uses 8080, garmin-mcp 8081).
 ## 1. Build and copy the binary
 
 On the dev box (needs rustup with the musl target, zig and `cargo install --locked
-cargo-zigbuild`):
+cargo-zigbuild`; the TLS provider, aws-lc-rs, builds C code: zig compiles it for the musl
+binary, and a plain `cargo build` or `cargo test` needs the system C compiler):
 
 ```sh
 scripts/build-release.sh

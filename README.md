@@ -67,7 +67,7 @@ to sync) and 1 token rotation. Three runs on x86-64, musl build:
 
 | | Limit | Measured (3 runs) |
 |---|---|---|
-| Binary | static musl, at most 8 MB | 4.37 MB (4,372,776 bytes; production) |
+| Binary | static musl, at most 8 MB | 5.39 MB (5,392,032 bytes; aws-lc-rs TLS since mcp-starter 0.4) |
 | Idle RSS (70 s after the last OMRON call) | at most 8 MB | 4.15 MB (4,148 kB in all runs) |
 | RSS after 90 tool calls and 10 token rotations | at most 8 MB (8,192 kB) | 7.21 to 7.55 MB |
 | Peak RSS during that burst | at most 10 MB | 8.56 to 8.70 MB |
@@ -105,7 +105,7 @@ OMRON_MCP_BENCH_BIN=$PWD/target/bench/x86_64-unknown-linux-musl/release/omron-mc
 ## Develop
 
 ```sh
-cargo test --workspace                                # everything runs against in-process fakes
+cargo test --workspace                                # everything runs against in-process fakes (needs a C compiler for aws-lc-rs)
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo fmt --check
 scripts/build-release.sh                              # static musl binary (needs zig, cargo-zigbuild)
