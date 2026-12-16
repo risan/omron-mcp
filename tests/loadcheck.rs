@@ -215,6 +215,7 @@ async fn seed_oauth(store: &mcp_starter::store::Store<OmronState>) {
                         redirect_uris: vec!["https://claude.ai/api/mcp/auth_callback".to_string()],
                         registered_at,
                         last_used_at: Some(registered_at),
+                        consented_subjects: Vec::new(),
                         extra: Default::default(),
                     },
                 );
@@ -226,6 +227,8 @@ async fn seed_oauth(store: &mcp_starter::store::Store<OmronState>) {
                 family: "family".to_string(),
                 scope: "omron offline_access".to_string(),
                 resource: "https://omron.example.com/mcp".to_string(),
+                subject: String::new(),
+                subject_name: String::new(),
                 expires_at: far,
                 rotated,
                 extra: Default::default(),
@@ -300,7 +303,7 @@ async fn resource_use_of_the_benchmark_binary() {
     // burst: 90 authenticated tool calls and 10 refresh rotations
     let mcp = McpClient::new(&format!("http://{address}/mcp")).with_bearer(BEARER);
     let today = now
-        .to_zoned(jiff::tz::TimeZone::get("Asia/Jakarta").unwrap())
+        .to_zoned_datetime(jiff::tz::TimeZone::get("Asia/Jakarta").unwrap())
         .date();
     let year_ago = today.checked_sub(364.days()).unwrap().to_string();
     let month_ago = today.checked_sub(29.days()).unwrap().to_string();

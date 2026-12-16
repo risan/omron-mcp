@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use jiff::civil::Date;
 use jiff::tz::{Offset, TimeZone};
-use jiff::{Timestamp, ToSpan, Zoned};
+use jiff::{Timestamp, ToSpan, ZonedDateTime};
 use mcp_starter::tools::{
     ToolOutcome, call_tool, date_or_today, error_result, request_permit, run_tool,
 };
@@ -212,7 +212,7 @@ pub fn present(
     user: Option<u32>,
     note: Option<String>,
 ) -> (String, Value) {
-    let mut chosen: Vec<(Zoned, &Reading)> = readings
+    let mut chosen: Vec<(ZonedDateTime, &Reading)> = readings
         .iter()
         .filter(|reading| user.is_none_or(|user| reading.user_number == user))
         .map(|reading| (local_time(reading), reading))
@@ -266,7 +266,7 @@ pub fn present(
     (headline, output)
 }
 
-fn local_time(reading: &Reading) -> Zoned {
+fn local_time(reading: &Reading) -> ZonedDateTime {
     let zone = match &reading.zone {
         ReadingZone::Named(name) => TimeZone::get(name).unwrap_or(TimeZone::UTC),
         ReadingZone::OffsetSeconds(seconds) => {
@@ -276,7 +276,7 @@ fn local_time(reading: &Reading) -> Zoned {
 
     Timestamp::from_millisecond(reading.measured_at_ms)
         .unwrap_or(Timestamp::UNIX_EPOCH)
-        .to_zoned(zone)
+        .to_zoned_datetime(zone)
 }
 
 fn summarize(readings: &[&Reading]) -> Value {

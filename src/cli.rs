@@ -267,7 +267,7 @@ async fn status(io: &mut Io, config: &Config, store: &Store<OmronState>) -> Resu
         .max()
         .and_then(|ms| Timestamp::from_millisecond(ms).ok())
         .map_or("none".to_string(), |at| {
-            at.to_zoned(config.tz.clone())
+            at.to_zoned_datetime(config.tz.clone())
                 .strftime("%Y-%m-%d %H:%M %Z")
                 .to_string()
         });
